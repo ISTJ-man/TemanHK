@@ -1,0 +1,798 @@
+html_content = '''<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>KawanKanton - Kantonis Harian</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    #errorBanner {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 9999;
+      background: #991b1b;
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), #14b8a6);
+      color: #fff;
+      padding: 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 2px 0 0; font-size: 0.8rem; opacity: 0.92; }
+    .stats-bar { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .pill {
+      background: rgba(255,255,255,0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    main { max-width: 720px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    }
+    .level-tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .vocab-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .cantonese { font-size: 1.2rem; font-weight: 700; color: var(--primary-dark); }
+    .pinyin { font-size: 0.86rem; color: #0369a1; font-weight: 600; margin-top: 2px; }
+    .meaning { font-size: 0.92rem; margin-top: 3px; }
+    .note { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      font-weight: 700;
+    }
+    .badge-warn { background: #fee2e2; color: var(--danger); }
+    .badge-custom { background: #fef3c7; color: #92400e; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn.secondary { background: #e5e7eb; color: var(--text); }
+    .btn.accent { background: var(--accent); color: #111827; }
+    .btn.small { padding: 6px 10px; font-size: 0.78rem; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+      margin-top: 6px;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    label { font-size: 0.83rem; font-weight: 600; color: #374151; }
+    .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .quiz-opt {
+      padding: 14px 10px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .quiz-opt.correct { border-color: #16a34a; background: #dcfce7; }
+    .quiz-opt.wrong { border-color: #dc2626; background: #fee2e2; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card-modal-big {
+      text-align: center;
+      padding: 20px;
+      border: 2px dashed var(--primary);
+      border-radius: 14px;
+      background: #f0fdfa;
+      margin-top: 10px;
+    }
+    .card-modal-big .big-zh { font-size: 2.2rem; font-weight: 800; color: #0f172a; }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+    nav.bottom-nav button {
+      border: none;
+      background: transparent;
+      padding: 10px 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    nav.bottom-nav button.active { color: var(--primary); background: #f0fdfa; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="errorBanner" class="hidden"></div>
+
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>KawanKanton</h1>
+        <p>Belajar Kantonis Harian (100% Bahasa Indonesia)</p>
+      </div>
+      <button type="button" class="btn small accent" onclick="openShowCard()">Kartu Tunjuk</button>
+    </div>
+    <div class="stats-bar">
+      <div class="pill" id="statStreak">🔥 Streak: 0 hari</div>
+      <div class="pill" id="statDue">🔁 Perlu Ulang: 0</div>
+      <div class="pill" id="statMastered">⭐ Dikuasai: 0</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: BELAJAR -->
+    <section id="view-learn">
+      <div class="level-tabs" id="levelTabs"></div>
+      <div id="vocabList"></div>
+    </section>
+
+    <!-- TAB 2: ULANG KAJI & GAME -->
+    <section id="view-review" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 6px;">Game 5 Menit: Dengar &amp; Pilih</h3>
+        <p class="note" style="margin:0 0 10px;">Tekan dengar audio Kantonis, lalu pilih arti Bahasa Indonesia yang tepat.</p>
+        <div class="btn-row">
+          <button type="button" class="btn" onclick="startQuiz()">Mulai / Soal Baru</button>
+          <button type="button" class="btn secondary" onclick="speakCurrentQuiz(true)">🐢 Dengar Pelan</button>
+        </div>
+        <div id="quizArea" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px;">Antrean Spaced Repetition</h3>
+        <p class="note" style="margin:0 0 10px;">Kata yang salah atau baru ditambah akan muncul di sini.</p>
+        <div id="dueList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MAJIKAN (CUSTOM WORDS) -->
+    <section id="view-employer" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 6px;">Quick Import (Paste Sekaligus)</h3>
+        <p class="note">Format per baris: <code>Kantonis | Pinyin | Arti ID | Catatan | 0/1</code> (0 = Mendesak, 1 = Normal)</p>
+        <textarea id="bulkInput" rows="4" placeholder="Contoh:&#10;抽濕機 | cau-sap-gei | Dehumidifier | Nyalakan saat lembap | 0&#10;蝦仁 | haa-jan | Udang kupas | Untuk tumis | 1"></textarea>
+        <button type="button" class="btn accent" onclick="quickImportLines()">Import Semua Baris</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px;">Mode Majikan: Tambah Satu Kata</h3>
+        <p class="note">Untuk kata yang belum ada di modul standar. Bisa dikirim ke HP pekerja via Kode Paket.</p>
+        <label>Kata / Frasa Kantonis (Wajib)</label>
+        <input id="empZh" placeholder="Contoh: 抽濕機 / 蝦仁 / 少飯" />
+        <label>Pelafalan Latin (Opsional)</label>
+        <input id="empPinyin" placeholder="Contoh: cau-sap-gei" />
+        <label>Arti Bahasa Indonesia (Wajib)</label>
+        <input id="empId" placeholder="Contoh: Dehumidifier / Udang kupas" />
+        <label>Catatan Singkat</label>
+        <input id="empNote" placeholder="Contoh: Nyalakan saat lembap" />
+        <label>Prioritas</label>
+        <select id="empUrgent">
+          <option value="1">Normal</option>
+          <option value="0">Mendesak (Ulang hari ini)</option>
+        </select>
+        <button type="button" class="btn" onclick="addEmployerWord()">Simpan ke Paket Majikan</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px;">Kirim / Terima Kode Paket Majikan</h3>
+        <div class="btn-row">
+          <button type="button" class="btn secondary" onclick="exportEmployerCode()">Buat Kode Paket</button>
+          <button type="button" class="btn" onclick="importEmployerCode()">Impor Kode Paket</button>
+        </div>
+        <textarea id="codeArea" rows="3" placeholder="Tempel Kode Paket di sini untuk impor..."></textarea>
+        <div id="empWordList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: INFO & INSTALL -->
+    <section id="view-info" class="hidden">
+      <div class="card">
+        <h3 style="margin:0 0 6px;">Cara Pasang (Gratis / HK$0)</h3>
+        <ul style="padding-left:18px; margin:6px 0; font-size:0.9rem; line-height:1.6;">
+          <li><b>iPhone (Safari):</b> Buka halaman ini &rarr; tekan ikon Share &rarr; <b>Add to Home Screen</b>.</li>
+          <li><b>Android (Chrome):</b> Buka halaman ini &rarr; tekan menu &#8942; &rarr; <b>Install app</b> / <b>Add to Home screen</b>.</li>
+          <li><b>Suara:</b> Memakai Web Speech API bawaan HP (<code>zh-HK</code>). Jika suara tidak keluar, aktifkan paket bahasa Kantonis di pengaturan HP.</li>
+        </ul>
+        <div class="btn-row">
+          <button type="button" class="btn secondary" onclick="resetProgress()">Reset Progres</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL TUNJUK KARTU -->
+  <div id="showCardModal" class="modal-backdrop hidden" onclick="handleBackdropClick(event)">
+    <div class="card" style="width:100%;max-width:440px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b>Tunjukkan ke Majikan / Kasir</b>
+        <button type="button" class="btn small secondary" onclick="closeShowCard()">Tutup</button>
+      </div>
+      <select id="cardPicker" onchange="renderShowCard()"></select>
+      <div class="card-modal-big">
+        <div class="big-zh" id="modalZh">明白</div>
+        <div id="modalId" style="margin-top:8px;font-size:1rem;color:#374151;">Mengerti / Paham</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button type="button" id="nav-learn" class="active" onclick="switchView('learn')">📚 Belajar</button>
+    <button type="button" id="nav-review" onclick="switchView('review')">🎮 Ulang</button>
+    <button type="button" id="nav-employer" onclick="switchView('employer')">🏠 Majikan</button>
+    <button type="button" id="nav-info" onclick="switchView('info')">⚙️ Info</button>
+  </nav>
+
+  <script>
+    const memoryStorage = {};
+    let storageFallbackUsed = false;
+
+    function showErrorBanner(msg) {
+      const banner = document.getElementById('errorBanner');
+      if (!banner) return;
+      banner.textContent = 'JS Error: ' + msg;
+      banner.classList.remove('hidden');
+      document.body.style.paddingTop = (banner.offsetHeight + 8) + 'px';
+    }
+
+    window.addEventListener('error', (e) => {
+      showErrorBanner((e.message || 'Unknown error') + (e.lineno ? ` (line ${e.lineno})` : ''));
+    });
+
+    window.addEventListener('unhandledrejection', (e) => {
+      const reason = e.reason && e.reason.message ? e.reason.message : String(e.reason || 'Unhandled rejection');
+      showErrorBanner(reason);
+    });
+
+    const safeStorage = {
+      getItem(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch {
+          storageFallbackUsed = true;
+          return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+        }
+      },
+      setItem(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch {
+          storageFallbackUsed = true;
+          memoryStorage[key] = String(val);
+        }
+      },
+      removeItem(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch {
+          storageFallbackUsed = true;
+          delete memoryStorage[key];
+        }
+      }
+    };
+
+    const INITIAL_VOCAB = [
+      // Level 1: Darurat & Respons
+      { id: 'l1-1', level: 'L1 Darurat', zh: '明白', pinyin: 'Ming-baak', idMeaning: 'Mengerti / Paham', note: 'Respon cepat saat diberi arahan' },
+      { id: 'l1-2', level: 'L1 Darurat', zh: '唔好意思', pinyin: 'M-hou ji-si', idMeaning: 'Permisi / Maaf', note: 'Saat lewat atau salah kecil' },
+      { id: 'l1-3', level: 'L1 Darurat', zh: '等一陣', pinyin: 'Dang jat-zan', idMeaning: 'Tunggu sebentar', note: 'Saat sedang mengerjakan hal lain' },
+      { id: 'l1-4', level: 'L1 Darurat', zh: '做完喇', pinyin: 'Zou-jyun laa', idMeaning: 'Sudah selesai', note: 'Lapor setelah tugas beres' },
+      { id: 'l1-5', level: 'L1 Darurat', zh: '喺邊度？', pinyin: 'Hai bin-dou?', idMeaning: 'Di mana?', note: 'Menanyakan letak barang' },
+      { id: 'l1-6', level: 'L1 Darurat', zh: '點樣做？', pinyin: 'Dim-joeng zou?', idMeaning: 'Bagaimana cara melakukannya?', note: 'Tanya jika kurang yakin' },
+      { id: 'l1-7', level: 'L1 Darurat', zh: '救命', pinyin: 'Gau-meng', idMeaning: 'Tolong / Darurat', note: 'Keadaan bahaya', warn: true },
+
+      // Level 2: Kebersihan & Alat
+      { id: 'l2-1', level: 'L2 Rumah', zh: '洗潔精', pinyin: 'Sai-git-zing', idMeaning: 'Sabun cuci piring', note: 'Untuk piring & gelas' },
+      { id: 'l2-2', level: 'L2 Rumah', zh: '漂白水', pinyin: 'Piu-baak-seoi', idMeaning: 'Pemutih (Bleach)', note: 'Jangan asal campur / kena baju warna', warn: true },
+      { id: 'l2-3', level: 'L2 Rumah', zh: '洗衣液', pinyin: 'Sai-ji-jik', idMeaning: 'Deterjen cair', note: 'Untuk mesin cuci' },
+      { id: 'l2-4', level: 'L2 Rumah', zh: '柔順劑', pinyin: 'Jau-seon-zai', idMeaning: 'Pelembut pakaian', note: 'Pewangi/pelembut cucian' },
+      { id: 'l2-5', level: 'L2 Rumah', zh: '抹枱布', pinyin: 'Maat-toi-bou', idMeaning: 'Lap meja', note: 'Beda dengan lap lantai' },
+      { id: 'l2-6', level: 'L2 Rumah', zh: '吸塵機', pinyin: 'Kap-can-gei', idMeaning: 'Penyedot debu (Vacuum)', note: 'Membersihkan lantai' },
+      { id: 'l2-7', level: 'L2 Rumah', zh: '雪櫃', pinyin: 'Syut-gwai', idMeaning: 'Kulkas', note: 'Istilah harian HK' },
+      { id: 'l2-8', level: 'L2 Rumah', zh: '焗爐', pinyin: 'Guk-lou', idMeaning: 'Oven', note: 'Beda dengan microwave (微波爐)' },
+      { id: 'l2-9', level: 'L2 Rumah', zh: '倒垃圾', pinyin: 'Dou laap-saap', idMeaning: 'Buang sampah', note: 'Tugas harian' },
+
+      // Level 3: Pasar & Masak
+      { id: 'l3-1', level: 'L3 Pasar', zh: '豬肉碎', pinyin: 'Zyu-juk-seoi', idMeaning: 'Daging babi cincang', note: 'Perhatikan simbol daging di pasar' },
+      { id: 'l3-2', level: 'L3 Pasar', zh: '瘦肉', pinyin: 'Sau-juk', idMeaning: 'Daging tanpa lemak', note: 'Sering untuk masak sup' },
+      { id: 'l3-3', level: 'L3 Pasar', zh: '菜心', pinyin: 'Coi-sam', idMeaning: 'Sayur caisim / sawi', note: 'Sayur paling umum di HK' },
+      { id: 'l3-4', level: 'L3 Pasar', zh: '薑 / 蔥 / 蒜', pinyin: 'Goeng / Cung / Syun', idMeaning: 'Jahe / Daun bawang / Bawang putih', note: 'Bumbu dasar masakan' },
+      { id: 'l3-5', level: 'L3 Pasar', zh: '一斤', pinyin: 'Jat-gan', idMeaning: '1 Kati (±600 gram)', note: 'Satuan timbang pasar HK' },
+      { id: 'l3-6', level: 'L3 Pasar', zh: '一両', pinyin: 'Jat-loeng', idMeaning: '1 Tahil (±37.5 gram)', note: 'Untuk jahe / barang kering' },
+      { id: 'l3-7', level: 'L3 Pasar', zh: '幾多錢？', pinyin: 'Gei-do cin?', idMeaning: 'Berapa harganya?', note: 'Menanyakan harga' },
+      { id: 'l3-8', level: 'L3 Pasar', zh: '唔要膠袋', pinyin: 'M-jiu gaau-doi', idMeaning: 'Tidak pakai kantong plastik', note: 'Pakai tas belanja sendiri' },
+      { id: 'l3-9', level: 'L3 Pasar', zh: '蒸', pinyin: 'Zing', idMeaning: 'Kukus', note: 'Contoh: 蒸魚 (kukus ikan)' },
+      { id: 'l3-10', level: 'L3 Pasar', zh: '炒', pinyin: 'Caau', idMeaning: 'Tumis', note: 'Contoh: 炒菜 (tumis sayur)' },
+      { id: 'l3-11', level: 'L3 Pasar', zh: '滾湯 / 煲湯', pinyin: 'Gwan-tong / Bou-tong', idMeaning: 'Sup cepat / Sup rebus lama', note: 'Beda durasi memasak' },
+      { id: 'l3-12', level: 'L3 Pasar', zh: '少油少鹽', pinyin: 'Siu-jau siu-jim', idMeaning: 'Sedikit minyak & garam', note: 'Permintaan diet umum' },
+      { id: 'l3-13', level: 'L3 Pasar', zh: '唔要辣', pinyin: 'M-jiu laat', idMeaning: 'Tidak pedas', note: 'Arahan bumbu' },
+      { id: 'l3-14', level: 'L3 Pasar', zh: '解凍', pinyin: 'Gaai-dung', idMeaning: 'Cairkan (Defrost)', note: 'Keluarkan dari freezer' },
+
+      // Level 4: Waktu & Tanggal
+      { id: 'l4-h01', level: 'L4 Waktu', zh: '一點', pinyin: 'Jat-dim', idMeaning: 'Jam 1', note: 'Waktu dasar' },
+      { id: 'l4-h02', level: 'L4 Waktu', zh: '兩點', pinyin: 'Loeng-dim', idMeaning: 'Jam 2', note: 'Pakai 兩 (loeng), bukan 二' },
+      { id: 'l4-h03', level: 'L4 Waktu', zh: '三點', pinyin: 'Saam-dim', idMeaning: 'Jam 3', note: 'Waktu dasar' },
+      { id: 'l4-h04', level: 'L4 Waktu', zh: '四點', pinyin: 'Sei-dim', idMeaning: 'Jam 4', note: 'Waktu dasar' },
+      { id: 'l4-h05', level: 'L4 Waktu', zh: '五點', pinyin: 'Ng-dim', idMeaning: 'Jam 5', note: 'Waktu dasar' },
+      { id: 'l4-h06', level: 'L4 Waktu', zh: '六點', pinyin: 'Luk-dim', idMeaning: 'Jam 6', note: 'Waktu dasar' },
+      { id: 'l4-h07', level: 'L4 Waktu', zh: '七點', pinyin: 'Cat-dim', idMeaning: 'Jam 7', note: 'Waktu dasar' },
+      { id: 'l4-h08', level: 'L4 Waktu', zh: '八點', pinyin: 'Baat-dim', idMeaning: 'Jam 8', note: 'Waktu dasar' },
+      { id: 'l4-h09', level: 'L4 Waktu', zh: '九點', pinyin: 'Gau-dim', idMeaning: 'Jam 9', note: 'Waktu dasar' },
+      { id: 'l4-h10', level: 'L4 Waktu', zh: '十點', pinyin: 'Sap-dim', idMeaning: 'Jam 10', note: 'Waktu dasar' },
+      { id: 'l4-h11', level: 'L4 Waktu', zh: '十一點', pinyin: 'Sap-jat-dim', idMeaning: 'Jam 11', note: 'Waktu dasar' },
+      { id: 'l4-h12', level: 'L4 Waktu', zh: '十二點', pinyin: 'Sap-ji-dim', idMeaning: 'Jam 12', note: 'Waktu dasar' },
+
+      { id: 'l4-m01', level: 'L4 Waktu', zh: '搭一 / 零五分', pinyin: 'Daap-jat / Ling-ng-fan', idMeaning: 'Lewat 5 menit (:05)', note: '1 angka di jam = 5 menit' },
+      { id: 'l4-m02', level: 'L4 Waktu', zh: '搭二 / 十分', pinyin: 'Daap-ji / Sap-fan', idMeaning: 'Lewat 10 menit (:10)', note: 'Juga sering disebut 兩個字' },
+      { id: 'l4-m03', level: 'L4 Waktu', zh: '搭三 / 十五分', pinyin: 'Daap-saam / Sap-ng-fan', idMeaning: 'Lewat 15 menit (:15)', note: 'Juga disebut 一個骨' },
+      { id: 'l4-m04', level: 'L4 Waktu', zh: '搭四 / 二十分', pinyin: 'Daap-sei / Ji-sap-fan', idMeaning: 'Lewat 20 menit (:20)', note: 'Waktu lisan pasar/rumah' },
+      { id: 'l4-m05', level: 'L4 Waktu', zh: '搭五 / 二十五分', pinyin: 'Daap-ng / Ji-sap-ng-fan', idMeaning: 'Lewat 25 menit (:25)', note: 'Waktu lisan pasar/rumah' },
+      { id: 'l4-m06', level: 'L4 Waktu', zh: '點半 / 三十分', pinyin: 'Dim-bun / Saam-sap-fan', idMeaning: 'Setengah jam (:30)', note: 'Contoh: 八點半 = 08.30' },
+      { id: 'l4-m07', level: 'L4 Waktu', zh: '搭九 / 四十五分', pinyin: 'Daap-gau / Sei-sap-ng-fan', idMeaning: 'Lewat 45 menit (:45)', note: 'Juga disebut 三個骨' },
+      { id: 'l4-m08', level: 'L4 Waktu', zh: '幾個字', pinyin: 'Gei-go ji', idMeaning: 'Angka berapa (kelipatan 5 menit)', note: 'Istilah lisan HK' },
+      { id: 'l4-m09', level: 'L4 Waktu', zh: '正 / 準時', pinyin: 'Zing / Zeon-si', idMeaning: 'Pas / Tepat waktu (:00)', note: 'Contoh: 七點正 = 07.00 pas' },
+      { id: 'l4-m10', level: 'L4 Waktu', zh: '幾點？', pinyin: 'Gei-dim?', idMeaning: 'Jam berapa?', note: 'Menanyakan waktu' },
+
+      { id: 'l4-d01', level: 'L4 Waktu', zh: '星期一', pinyin: 'Sing-kei-jat', idMeaning: 'Hari Senin', note: 'Nada tinggi jat1' },
+      { id: 'l4-d02', level: 'L4 Waktu', zh: '星期二', pinyin: 'Sing-kei-ji', idMeaning: 'Hari Selasa', note: 'Jadwal mingguan' },
+      { id: 'l4-d03', level: 'L4 Waktu', zh: '星期三', pinyin: 'Sing-kei-saam', idMeaning: 'Hari Rabu', note: 'Jadwal mingguan' },
+      { id: 'l4-d04', level: 'L4 Waktu', zh: '星期四', pinyin: 'Sing-kei-sei', idMeaning: 'Hari Kamis', note: 'Jadwal mingguan' },
+      { id: 'l4-d05', level: 'L4 Waktu', zh: '星期五', pinyin: 'Sing-kei-ng', idMeaning: 'Hari Jumat', note: 'Jadwal mingguan' },
+      { id: 'l4-d06', level: 'L4 Waktu', zh: '星期六', pinyin: 'Sing-kei-luk', idMeaning: 'Hari Sabtu', note: 'Akhir pekan' },
+      { id: 'l4-d07', level: 'L4 Waktu', zh: '星期日', pinyin: 'Sing-kei-jat', idMeaning: 'Hari Minggu', note: 'Nada rendah jat6 (libur pekerja)' },
+
+      { id: 'l4-p01', level: 'L4 Waktu', zh: '朝早 / 上晝', pinyin: 'Ziu-zou / Soeng-zau', idMeaning: 'Pagi', note: 'Sebelum jam 12.00' },
+      { id: 'l4-p02', level: 'L4 Waktu', zh: '晏晝', pinyin: 'Aan-zau', idMeaning: 'Siang', note: 'Sekitar jam 12.00–14.00' },
+      { id: 'l4-p03', level: 'L4 Waktu', zh: '下晝', pinyin: 'Haa-zau', idMeaning: 'Sore', note: 'Sekitar jam 14.00–18.00' },
+      { id: 'l4-p04', level: 'L4 Waktu', zh: '夜晚', pinyin: 'Je-maan', idMeaning: 'Malam', note: 'Setelah jam 18.00' },
+      { id: 'l4-p05', level: 'L4 Waktu', zh: '今日', pinyin: 'Gam-jat', idMeaning: 'Hari ini', note: 'Jadwal harian' },
+      { id: 'l4-p06', level: 'L4 Waktu', zh: '聽日', pinyin: 'Ting-jat', idMeaning: 'Besok', note: 'Jadwal esok hari' },
+      { id: 'l4-p07', level: 'L4 Waktu', zh: '後日', pinyin: 'Hau-jat', idMeaning: 'Lusa', note: '2 hari lagi' },
+      { id: 'l4-p08', level: 'L4 Waktu', zh: '尋日', pinyin: 'Cam-jat', idMeaning: 'Kemarin', note: 'Cek tugas sebelumnya' },
+
+      { id: 'l4-s01', level: 'L4 Waktu', zh: '聽日八點半出門口', pinyin: 'Ting-jat baat-dim-bun ceot-mun-hau', idMeaning: 'Besok jam 8.30 berangkat keluar rumah', note: 'Jadwal antar/belanja' },
+      { id: 'l4-s02', level: 'L4 Waktu', zh: '下晝四點準時接放學', pinyin: 'Haa-zau sei-dim zeon-si zip-fong-hok', idMeaning: 'Sore jam 4 tepat jemput pulang sekolah', note: 'Pengingat penting' },
+      { id: 'l4-s03', level: 'L4 Waktu', zh: '今晚七點半開飯', pinyin: 'Gam-maan cat-dim-bun hoi-faan', idMeaning: 'Malam ini jam 7.30 siap makan malam', note: 'Target waktu masak' },
+      { id: 'l4-s04', level: 'L4 Waktu', zh: '每個星期三洗床單', pinyin: 'Mui-go sing-kei-saam sai cong-daan', idMeaning: 'Setiap hari Rabu cuci seprai', note: 'Tugas rutin mingguan' },
+      { id: 'l4-s05', level: 'L4 Waktu', zh: '煲夠兩個鐘', pinyin: 'Bou gau loeng-go zung', idMeaning: 'Rebus/masak sup selama 2 jam', note: '鐘 (zung) = durasi jam' },
+      { id: 'l4-s06', level: 'L4 Waktu', zh: '蒸十五分鐘', pinyin: 'Zing sap-ng fan-zung', idMeaning: 'Kukus selama 15 menit', note: '分鐘 (fan-zung) = durasi menit' },
+      { id: 'l4-s07', level: 'L4 Waktu', zh: '星期日放假', pinyin: 'Sing-kei-jat fong-gaa', idMeaning: 'Hari Minggu libur', note: 'Hari istirahat' },
+      { id: 'l4-s08', level: 'L4 Waktu', zh: '遲咗五分鐘', pinyin: 'Ci-zo ng fan-zung', idMeaning: 'Terlambat 5 menit', note: 'Lapor jika ada keterlambatan' },
+      { id: 'l4-s09', level: 'L4 Waktu', zh: '每個月幾號出糧？', pinyin: 'Mui-go jyut gei-hou ceot-loeng?', idMeaning: 'Tanggal berapa setiap bulan gajian?', note: 'Pertanyaan jadwal gaji' }
+    ];
+
+    const STORAGE_KEY = 'kawankanton_state_v1';
+    const SRS_DAYS = [1, 3, 7, 14];
+
+    function loadState() {
+      const today = new Date().toISOString().slice(0, 10);
+      const raw = safeStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        return { customVocab: [], srs: {}, streak: 1, lastActive: today };
+      }
+      try {
+        const s = JSON.parse(raw);
+        if (s.lastActive !== today) {
+          const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+          s.streak = (s.lastActive === yesterday) ? (s.streak || 1) + 1 : 1;
+          s.lastActive = today;
+        }
+        return { customVocab: [], srs: {}, streak: 1, lastActive: today, ...s };
+      } catch {
+        return { customVocab: [], srs: {}, streak: 1, lastActive: today };
+      }
+    }
+
+    let state = loadState();
+    let currentLevel = 'L1 Darurat';
+    let currentQuizItem = null;
+
+    function saveState() {
+      safeStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderStats();
+    }
+
+    function allVocab() {
+      return [...INITIAL_VOCAB, ...state.customVocab];
+    }
+
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function speak(text, slow = false) {
+      if (!('speechSynthesis' in window)) return alert('Perangkat tidak mendukung TTS.');
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'zh-HK';
+        u.rate = slow ? 0.65 : 0.95;
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        showErrorBanner(e && e.message ? e.message : 'TTS failed');
+      }
+    }
+
+    function markReview(id, correct) {
+      const todayMs = Date.now();
+      const prev = state.srs[id] || { step: 0, reps: 0 };
+      const nextStep = correct ? Math.min(prev.step + 1, SRS_DAYS.length - 1) : 0;
+      const days = correct ? SRS_DAYS[nextStep] : 1;
+      const due = new Date(todayMs + days * 86400000).toISOString().slice(0, 10);
+      state.srs[id] = { due, step: nextStep, reps: prev.reps + (correct ? 1 : 0) };
+      saveState();
+      renderVocab();
+      renderDueList();
+    }
+
+    function renderStats() {
+      const today = new Date().toISOString().slice(0, 10);
+      const all = allVocab();
+      const dueCount = all.filter(v => state.srs[v.id] && state.srs[v.id].due <= today).length;
+      const masteredCount = all.filter(v => (state.srs[v.id]?.reps || 0) >= 2).length;
+      document.getElementById('statStreak').textContent = `🔥 Streak: ${state.streak} hari`;
+      document.getElementById('statDue').textContent = `🔁 Perlu Ulang: ${dueCount}`;
+      document.getElementById('statMastered').textContent = `⭐ Dikuasai: ${masteredCount}`;
+    }
+
+    function renderTabs() {
+      const levels = ['L1 Darurat', 'L2 Rumah', 'L3 Pasar', 'L4 Waktu', 'Majikan'];
+      const el = document.getElementById('levelTabs');
+      el.innerHTML = levels.map(lv =>
+        `<button type="button" class="tab-btn ${currentLevel === lv ? 'active' : ''}" onclick="selectLevel('${escapeAttr(lv)}')">${escapeAttr(lv)}</button>`
+      ).join('');
+    }
+
+    function selectLevel(lv) {
+      currentLevel = lv;
+      renderTabs();
+      renderVocab();
+    }
+
+    function renderVocab() {
+      const list = allVocab().filter(v => currentLevel === 'Majikan' ? v.custom : v.level === currentLevel);
+      const container = document.getElementById('vocabList');
+      if (!list.length) {
+        container.innerHTML = `<div class="card"><p class="note">Belum ada kosakata di bagian ini. Tambah di tab <b>Majikan</b>.</p></div>`;
+        return;
+      }
+      container.innerHTML = list.map(v => `
+        <div class="vocab-item">
+          <div>
+            <div class="cantonese">
+              ${escapeAttr(v.zh)}
+              ${v.warn ? '<span class="badge badge-warn">Hati-hati</span>' : ''}
+              ${v.custom ? '<span class="badge badge-custom">Majikan</span>' : ''}
+            </div>
+            <div class="pinyin">${escapeAttr(v.pinyin || '-')}</div>
+            <div class="meaning">${escapeAttr(v.idMeaning)}</div>
+            ${v.note ? `<div class="note">${escapeAttr(v.note)}</div>` : ''}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <button type="button" class="btn small" data-zh="${escapeAttr(v.zh)}" onclick="speak(this.dataset.zh, false)">🔊 Dengar</button>
+            <button type="button" class="btn small secondary" data-zh="${escapeAttr(v.zh)}" onclick="speak(this.dataset.zh, true)">🐢 Pelan</button>
+            <button type="button" class="btn small secondary" data-id="${escapeAttr(v.id)}" onclick="markReview(this.dataset.id, true)">✓ Paham</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderDueList() {
+      const today = new Date().toISOString().slice(0, 10);
+      const due = allVocab().filter(v => state.srs[v.id] && state.srs[v.id].due <= today);
+      const el = document.getElementById('dueList');
+      if (!due.length) {
+        el.innerHTML = `<p class="note">Mantap! Tidak ada antrean ulang hari ini.</p>`;
+        return;
+      }
+      el.innerHTML = due.map(v => `
+        <div class="vocab-item">
+          <div>
+            <b>${escapeAttr(v.zh)}</b> — ${escapeAttr(v.idMeaning)}
+            <div class="note">Jatuh tempo: ${escapeAttr(state.srs[v.id].due)}</div>
+          </div>
+          <button type="button" class="btn small" data-zh="${escapeAttr(v.zh)}" onclick="speak(this.dataset.zh, false)">🔊</button>
+        </div>
+      `).join('');
+    }
+
+    function startQuiz() {
+      const pool = allVocab();
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      currentQuizItem = target;
+      const distractors = pool.filter(x => x.id !== target.id).sort(() => 0.5 - Math.random()).slice(0, 3);
+      const options = [target, ...distractors].sort(() => 0.5 - Math.random());
+
+      speak(target.zh, false);
+      document.getElementById('quizArea').innerHTML = `
+        <button type="button" class="btn small" onclick="speakCurrentQuiz(false)">🔊 Putar Ulang Audio</button>
+        <div class="quiz-options">
+          ${options.map(opt => `
+            <button type="button" class="quiz-opt" data-id="${escapeAttr(opt.id)}" onclick="answerQuiz(this.dataset.id, this)">${escapeAttr(opt.idMeaning)}</button>
+          `).join('')}
+        </div>
+        <div id="quizFeedback" class="note" style="margin-top:8px;"></div>
+      `;
+    }
+
+    function speakCurrentQuiz(slow) {
+      if (currentQuizItem) speak(currentQuizItem.zh, slow);
+    }
+
+    function answerQuiz(chosenId, btnEl) {
+      if (!currentQuizItem) return;
+      const ok = chosenId === currentQuizItem.id;
+      btnEl.classList.add(ok ? 'correct' : 'wrong');
+      markReview(currentQuizItem.id, ok);
+      document.getElementById('quizFeedback').innerHTML = ok
+        ? `✅ Benar! <b>${escapeAttr(currentQuizItem.zh)}</b> (${escapeAttr(currentQuizItem.pinyin || '')}) = ${escapeAttr(currentQuizItem.idMeaning)}`
+        : `❌ Kurang tepat. Jawaban: <b>${escapeAttr(currentQuizItem.zh)}</b> = ${escapeAttr(currentQuizItem.idMeaning)}`;
+    }
+
+    function quickImportLines() {
+      const raw = document.getElementById('bulkInput').value.trim();
+      if (!raw) return alert('Tempel teks terlebih dahulu.');
+
+      const lines = raw.split(/\\r?\\n/).map(l => l.trim()).filter(Boolean);
+      let added = 0;
+
+      lines.forEach((line, idx) => {
+        const parts = line.split('|').map(p => p.trim());
+        const zh = parts[0] || '';
+        const pinyin = parts[1] || '';
+        const idMeaning = parts[2] || '';
+        const note = parts[3] || '';
+        const days = parts[4] === '0' ? 0 : 1;
+
+        if (!zh || !idMeaning) return;
+
+        const item = {
+          id: 'emp-' + Date.now() + '-' + idx,
+          level: 'Majikan',
+          zh,
+          pinyin,
+          idMeaning,
+          note,
+          custom: true
+        };
+        state.customVocab.unshift(item);
+        const due = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+        state.srs[item.id] = { due, step: 0, reps: 0 };
+        added++;
+      });
+
+      if (!added) return alert('Format tidak valid. Minimal isi: Kantonis | Pinyin | Arti ID');
+      saveState();
+      document.getElementById('bulkInput').value = '';
+      renderEmployerList();
+      renderVocab();
+      alert(`Berhasil menambahkan ${added} kata!`);
+    }
+
+    function addEmployerWord() {
+      const zh = document.getElementById('empZh').value.trim();
+      const idMeaning = document.getElementById('empId').value.trim();
+      const pinyin = document.getElementById('empPinyin').value.trim();
+      const note = document.getElementById('empNote').value.trim();
+      const days = parseInt(document.getElementById('empUrgent').value, 10);
+      if (!zh || !idMeaning) return alert('Isi kata Kantonis dan arti Bahasa Indonesia.');
+
+      const item = {
+        id: 'emp-' + Date.now(),
+        level: 'Majikan',
+        zh, pinyin, idMeaning, note,
+        custom: true
+      };
+      state.customVocab.unshift(item);
+      const due = new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+      state.srs[item.id] = { due, step: 0, reps: 0 };
+      saveState();
+
+      document.getElementById('empZh').value = '';
+      document.getElementById('empPinyin').value = '';
+      document.getElementById('empId').value = '';
+      document.getElementById('empNote').value = '';
+      renderEmployerList();
+      renderVocab();
+      alert('Berhasil ditambahkan!');
+    }
+
+    function exportEmployerCode() {
+      const payload = btoa(unescape(encodeURIComponent(JSON.stringify(state.customVocab))));
+      document.getElementById('codeArea').value = payload;
+    }
+
+    function importEmployerCode() {
+      const raw = document.getElementById('codeArea').value.trim();
+      if (!raw) return;
+      try {
+        const arr = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (!Array.isArray(arr)) throw new Error();
+        const existingIds = new Set(state.customVocab.map(x => x.id));
+        const today = new Date().toISOString().slice(0, 10);
+        arr.forEach(item => {
+          if (item && item.id && item.zh && item.idMeaning && !existingIds.has(item.id)) {
+            state.customVocab.push({ ...item, custom: true, level: 'Majikan' });
+            state.srs[item.id] = { due: today, step: 0, reps: 0 };
+          }
+        });
+        saveState();
+        renderEmployerList();
+        renderVocab();
+        alert('Paket majikan berhasil diimpor!');
+      } catch {
+        alert('Kode paket tidak valid.');
+      }
+    }
+
+    function renderEmployerList() {
+      const el = document.getElementById('empWordList');
+      if (!state.customVocab.length) {
+        el.innerHTML = `<p class="note">Belum ada kata khusus majikan.</p>`;
+        return;
+      }
+      el.innerHTML = state.customVocab.map(v => `
+        <div class="vocab-item">
+          <div><b>${escapeAttr(v.zh)}</b> — ${escapeAttr(v.idMeaning)}</div>
+          <button type="button" class="btn small secondary" data-id="${escapeAttr(v.id)}" onclick="deleteEmployerWord(this.dataset.id)">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    function deleteEmployerWord(id) {
+      state.customVocab = state.customVocab.filter(x => x.id !== id);
+      delete state.srs[id];
+      saveState();
+      renderEmployerList();
+      renderVocab();
+    }
+
+    function openShowCard() {
+      const picker = document.getElementById('cardPicker');
+      picker.innerHTML = allVocab().map(v => `<option value="${escapeAttr(v.id)}">${escapeAttr(v.zh)} - ${escapeAttr(v.idMeaning)}</option>`).join('');
+      renderShowCard();
+      document.getElementById('showCardModal').classList.remove('hidden');
+    }
+
+    function closeShowCard() {
+      document.getElementById('showCardModal').classList.add('hidden');
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target && e.target.id === 'showCardModal') {
+        closeShowCard();
+      }
+    }
+
+    function renderShowCard() {
+      const id = document.getElementById('cardPicker').value;
+      const v = allVocab().find(x => x.id === id) || allVocab()[0];
+      document.getElementById('modalZh').textContent = v.zh;
+      document.getElementById('modalId').textContent = v.idMeaning;
+    }
+
+    function switchView(name) {
+      ['learn', 'review', 'employer', 'info'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== name);
+        document.getElementById('nav-' + v).classList.toggle('active', v === name);
+      });
+      if (name === 'review') renderDueList();
+      if (name === 'employer') renderEmployerList();
+    }
+
+    function resetProgress() {
+      if (!confirm('Reset semua progres & kata majikan?')) return;
+      safeStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      saveState();
+      renderVocab();
+      renderEmployerList();
+      renderDueList();
+    }
+
+    // Init
+    try {
+      renderStats();
+      renderTabs();
+      renderVocab();
+      renderDueList();
+      renderEmployerList();
+      if (storageFallbackUsed) {
+        showErrorBanner('Storage terbatas (mode memori aktif); progres mungkin tidak tersimpan setelah tutup halaman.');
+      }
+    } catch (e) {
+      showErrorBanner(e && e.message ? e.message : 'Init failed');
+    }
+  </script>
+</body>
+</html>
