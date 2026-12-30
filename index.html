@@ -308,6 +308,9 @@
     <button type="button" id="nav-info" onclick="switchView('info')">⚙️ Info</button>
   </nav>
 
+  <!-- Muat file kosakata terpisah -->
+  <script src="vocab.js"></script>
+
   <script>
     const memoryStorage = {};
     let storageFallbackUsed = false;
@@ -356,96 +359,7 @@
       }
     };
 
-    const INITIAL_VOCAB = [
-      // Level 1: Darurat & Respons
-      { id: 'l1-1', level: 'L1 Darurat', zh: '明白', pinyin: 'Ming-baak', idMeaning: 'Mengerti / Paham', note: 'Respon cepat saat diberi arahan' },
-      { id: 'l1-2', level: 'L1 Darurat', zh: '唔好意思', pinyin: 'M-hou ji-si', idMeaning: 'Permisi / Maaf', note: 'Saat lewat atau salah kecil' },
-      { id: 'l1-3', level: 'L1 Darurat', zh: '等一陣', pinyin: 'Dang jat-zan', idMeaning: 'Tunggu sebentar', note: 'Saat sedang mengerjakan hal lain' },
-      { id: 'l1-4', level: 'L1 Darurat', zh: '做完喇', pinyin: 'Zou-jyun laa', idMeaning: 'Sudah selesai', note: 'Lapor setelah tugas beres' },
-      { id: 'l1-5', level: 'L1 Darurat', zh: '喺邊度？', pinyin: 'Hai bin-dou?', idMeaning: 'Di mana?', note: 'Menanyakan letak barang' },
-      { id: 'l1-6', level: 'L1 Darurat', zh: '點樣做？', pinyin: 'Dim-joeng zou?', idMeaning: 'Bagaimana cara melakukannya?', note: 'Tanya jika kurang yakin' },
-      { id: 'l1-7', level: 'L1 Darurat', zh: '救命', pinyin: 'Gau-meng', idMeaning: 'Tolong / Darurat', note: 'Keadaan bahaya', warn: true },
-
-      // Level 2: Kebersihan & Alat
-      { id: 'l2-1', level: 'L2 Rumah', zh: '洗潔精', pinyin: 'Sai-git-zing', idMeaning: 'Sabun cuci piring', note: 'Untuk piring & gelas' },
-      { id: 'l2-2', level: 'L2 Rumah', zh: '漂白水', pinyin: 'Piu-baak-seoi', idMeaning: 'Pemutih (Bleach)', note: 'Jangan asal campur / kena baju warna', warn: true },
-      { id: 'l2-3', level: 'L2 Rumah', zh: '洗衣液', pinyin: 'Sai-ji-jik', idMeaning: 'Deterjen cair', note: 'Untuk mesin cuci' },
-      { id: 'l2-4', level: 'L2 Rumah', zh: '柔順劑', pinyin: 'Jau-seon-zai', idMeaning: 'Pelembut pakaian', note: 'Pewangi/pelembut cucian' },
-      { id: 'l2-5', level: 'L2 Rumah', zh: '抹枱布', pinyin: 'Maat-toi-bou', idMeaning: 'Lap meja', note: 'Beda dengan lap lantai' },
-      { id: 'l2-6', level: 'L2 Rumah', zh: '吸塵機', pinyin: 'Kap-can-gei', idMeaning: 'Penyedot debu (Vacuum)', note: 'Membersihkan lantai' },
-      { id: 'l2-7', level: 'L2 Rumah', zh: '雪櫃', pinyin: 'Syut-gwai', idMeaning: 'Kulkas', note: 'Istilah harian HK' },
-      { id: 'l2-8', level: 'L2 Rumah', zh: '焗爐', pinyin: 'Guk-lou', idMeaning: 'Oven', note: 'Beda dengan microwave (微波爐)' },
-      { id: 'l2-9', level: 'L2 Rumah', zh: '倒垃圾', pinyin: 'Dou laap-saap', idMeaning: 'Buang sampah', note: 'Tugas harian' },
-
-      // Level 3: Pasar & Masak
-      { id: 'l3-1', level: 'L3 Pasar', zh: '豬肉碎', pinyin: 'Zyu-juk-seoi', idMeaning: 'Daging babi cincang', note: 'Perhatikan simbol daging di pasar' },
-      { id: 'l3-2', level: 'L3 Pasar', zh: '瘦肉', pinyin: 'Sau-juk', idMeaning: 'Daging tanpa lemak', note: 'Sering untuk masak sup' },
-      { id: 'l3-3', level: 'L3 Pasar', zh: '菜心', pinyin: 'Coi-sam', idMeaning: 'Sayur caisim / sawi', note: 'Sayur paling umum di HK' },
-      { id: 'l3-4', level: 'L3 Pasar', zh: '薑 / 蔥 / 蒜', pinyin: 'Goeng / Cung / Syun', idMeaning: 'Jahe / Daun bawang / Bawang putih', note: 'Bumbu dasar masakan' },
-      { id: 'l3-5', level: 'L3 Pasar', zh: '一斤', pinyin: 'Jat-gan', idMeaning: '1 Kati (±600 gram)', note: 'Satuan timbang pasar HK' },
-      { id: 'l3-6', level: 'L3 Pasar', zh: '一両', pinyin: 'Jat-loeng', idMeaning: '1 Tahil (±37.5 gram)', note: 'Untuk jahe / barang kering' },
-      { id: 'l3-7', level: 'L3 Pasar', zh: '幾多錢？', pinyin: 'Gei-do cin?', idMeaning: 'Berapa harganya?', note: 'Menanyakan harga' },
-      { id: 'l3-8', level: 'L3 Pasar', zh: '唔要膠袋', pinyin: 'M-jiu gaau-doi', idMeaning: 'Tidak pakai kantong plastik', note: 'Pakai tas belanja sendiri' },
-      { id: 'l3-9', level: 'L3 Pasar', zh: '蒸', pinyin: 'Zing', idMeaning: 'Kukus', note: 'Contoh: 蒸魚 (kukus ikan)' },
-      { id: 'l3-10', level: 'L3 Pasar', zh: '炒', pinyin: 'Caau', idMeaning: 'Tumis', note: 'Contoh: 炒菜 (tumis sayur)' },
-      { id: 'l3-11', level: 'L3 Pasar', zh: '滾湯 / 煲湯', pinyin: 'Gwan-tong / Bou-tong', idMeaning: 'Sup cepat / Sup rebus lama', note: 'Beda durasi memasak' },
-      { id: 'l3-12', level: 'L3 Pasar', zh: '少油少鹽', pinyin: 'Siu-jau siu-jim', idMeaning: 'Sedikit minyak & garam', note: 'Permintaan diet umum' },
-      { id: 'l3-13', level: 'L3 Pasar', zh: '唔要辣', pinyin: 'M-jiu laat', idMeaning: 'Tidak pedas', note: 'Arahan bumbu' },
-      { id: 'l3-14', level: 'L3 Pasar', zh: '解凍', pinyin: 'Gaai-dung', idMeaning: 'Cairkan (Defrost)', note: 'Keluarkan dari freezer' },
-
-      // Level 4: Waktu & Tanggal
-      { id: 'l4-h01', level: 'L4 Waktu', zh: '一點', pinyin: 'Jat-dim', idMeaning: 'Jam 1', note: 'Waktu dasar' },
-      { id: 'l4-h02', level: 'L4 Waktu', zh: '兩點', pinyin: 'Loeng-dim', idMeaning: 'Jam 2', note: 'Pakai 兩 (loeng), bukan 二' },
-      { id: 'l4-h03', level: 'L4 Waktu', zh: '三點', pinyin: 'Saam-dim', idMeaning: 'Jam 3', note: 'Waktu dasar' },
-      { id: 'l4-h04', level: 'L4 Waktu', zh: '四點', pinyin: 'Sei-dim', idMeaning: 'Jam 4', note: 'Waktu dasar' },
-      { id: 'l4-h05', level: 'L4 Waktu', zh: '五點', pinyin: 'Ng-dim', idMeaning: 'Jam 5', note: 'Waktu dasar' },
-      { id: 'l4-h06', level: 'L4 Waktu', zh: '六點', pinyin: 'Luk-dim', idMeaning: 'Jam 6', note: 'Waktu dasar' },
-      { id: 'l4-h07', level: 'L4 Waktu', zh: '七點', pinyin: 'Cat-dim', idMeaning: 'Jam 7', note: 'Waktu dasar' },
-      { id: 'l4-h08', level: 'L4 Waktu', zh: '八點', pinyin: 'Baat-dim', idMeaning: 'Jam 8', note: 'Waktu dasar' },
-      { id: 'l4-h09', level: 'L4 Waktu', zh: '九點', pinyin: 'Gau-dim', idMeaning: 'Jam 9', note: 'Waktu dasar' },
-      { id: 'l4-h10', level: 'L4 Waktu', zh: '十點', pinyin: 'Sap-dim', idMeaning: 'Jam 10', note: 'Waktu dasar' },
-      { id: 'l4-h11', level: 'L4 Waktu', zh: '十一點', pinyin: 'Sap-jat-dim', idMeaning: 'Jam 11', note: 'Waktu dasar' },
-      { id: 'l4-h12', level: 'L4 Waktu', zh: '十二點', pinyin: 'Sap-ji-dim', idMeaning: 'Jam 12', note: 'Waktu dasar' },
-
-      { id: 'l4-m01', level: 'L4 Waktu', zh: '搭一 / 零五分', pinyin: 'Daap-jat / Ling-ng-fan', idMeaning: 'Lewat 5 menit (:05)', note: '1 angka di jam = 5 menit' },
-      { id: 'l4-m02', level: 'L4 Waktu', zh: '搭二 / 十分', pinyin: 'Daap-ji / Sap-fan', idMeaning: 'Lewat 10 menit (:10)', note: 'Juga sering disebut 兩個字' },
-      { id: 'l4-m03', level: 'L4 Waktu', zh: '搭三 / 十五分', pinyin: 'Daap-saam / Sap-ng-fan', idMeaning: 'Lewat 15 menit (:15)', note: 'Juga disebut 一個骨' },
-      { id: 'l4-m04', level: 'L4 Waktu', zh: '搭四 / 二十分', pinyin: 'Daap-sei / Ji-sap-fan', idMeaning: 'Lewat 20 menit (:20)', note: 'Waktu lisan pasar/rumah' },
-      { id: 'l4-m05', level: 'L4 Waktu', zh: '搭五 / 二十五分', pinyin: 'Daap-ng / Ji-sap-ng-fan', idMeaning: 'Lewat 25 menit (:25)', note: 'Waktu lisan pasar/rumah' },
-      { id: 'l4-m06', level: 'L4 Waktu', zh: '點半 / 三十分', pinyin: 'Dim-bun / Saam-sap-fan', idMeaning: 'Setengah jam (:30)', note: 'Contoh: 八點半 = 08.30' },
-      { id: 'l4-m07', level: 'L4 Waktu', zh: '搭九 / 四十五分', pinyin: 'Daap-gau / Sei-sap-ng-fan', idMeaning: 'Lewat 45 menit (:45)', note: 'Juga disebut 三個骨' },
-      { id: 'l4-m08', level: 'L4 Waktu', zh: '幾個字', pinyin: 'Gei-go ji', idMeaning: 'Angka berapa (kelipatan 5 menit)', note: 'Istilah lisan HK' },
-      { id: 'l4-m09', level: 'L4 Waktu', zh: '正 / 準時', pinyin: 'Zing / Zeon-si', idMeaning: 'Pas / Tepat waktu (:00)', note: 'Contoh: 七點正 = 07.00 pas' },
-      { id: 'l4-m10', level: 'L4 Waktu', zh: '幾點？', pinyin: 'Gei-dim?', idMeaning: 'Jam berapa?', note: 'Menanyakan waktu' },
-
-      { id: 'l4-d01', level: 'L4 Waktu', zh: '星期一', pinyin: 'Sing-kei-jat', idMeaning: 'Hari Senin', note: 'Nada tinggi jat1' },
-      { id: 'l4-d02', level: 'L4 Waktu', zh: '星期二', pinyin: 'Sing-kei-ji', idMeaning: 'Hari Selasa', note: 'Jadwal mingguan' },
-      { id: 'l4-d03', level: 'L4 Waktu', zh: '星期三', pinyin: 'Sing-kei-saam', idMeaning: 'Hari Rabu', note: 'Jadwal mingguan' },
-      { id: 'l4-d04', level: 'L4 Waktu', zh: '星期四', pinyin: 'Sing-kei-sei', idMeaning: 'Hari Kamis', note: 'Jadwal mingguan' },
-      { id: 'l4-d05', level: 'L4 Waktu', zh: '星期五', pinyin: 'Sing-kei-ng', idMeaning: 'Hari Jumat', note: 'Jadwal mingguan' },
-      { id: 'l4-d06', level: 'L4 Waktu', zh: '星期六', pinyin: 'Sing-kei-luk', idMeaning: 'Hari Sabtu', note: 'Akhir pekan' },
-      { id: 'l4-d07', level: 'L4 Waktu', zh: '星期日', pinyin: 'Sing-kei-jat', idMeaning: 'Hari Minggu', note: 'Nada rendah jat6 (libur pekerja)' },
-
-      { id: 'l4-p01', level: 'L4 Waktu', zh: '朝早 / 上晝', pinyin: 'Ziu-zou / Soeng-zau', idMeaning: 'Pagi', note: 'Sebelum jam 12.00' },
-      { id: 'l4-p02', level: 'L4 Waktu', zh: '晏晝', pinyin: 'Aan-zau', idMeaning: 'Siang', note: 'Sekitar jam 12.00–14.00' },
-      { id: 'l4-p03', level: 'L4 Waktu', zh: '下晝', pinyin: 'Haa-zau', idMeaning: 'Sore', note: 'Sekitar jam 14.00–18.00' },
-      { id: 'l4-p04', level: 'L4 Waktu', zh: '夜晚', pinyin: 'Je-maan', idMeaning: 'Malam', note: 'Setelah jam 18.00' },
-      { id: 'l4-p05', level: 'L4 Waktu', zh: '今日', pinyin: 'Gam-jat', idMeaning: 'Hari ini', note: 'Jadwal harian' },
-      { id: 'l4-p06', level: 'L4 Waktu', zh: '聽日', pinyin: 'Ting-jat', idMeaning: 'Besok', note: 'Jadwal esok hari' },
-      { id: 'l4-p07', level: 'L4 Waktu', zh: '後日', pinyin: 'Hau-jat', idMeaning: 'Lusa', note: '2 hari lagi' },
-      { id: 'l4-p08', level: 'L4 Waktu', zh: '尋日', pinyin: 'Cam-jat', idMeaning: 'Kemarin', note: 'Cek tugas sebelumnya' },
-
-      { id: 'l4-s01', level: 'L4 Waktu', zh: '聽日八點半出門口', pinyin: 'Ting-jat baat-dim-bun ceot-mun-hau', idMeaning: 'Besok jam 8.30 berangkat keluar rumah', note: 'Jadwal antar/belanja' },
-      { id: 'l4-s02', level: 'L4 Waktu', zh: '下晝四點準時接放學', pinyin: 'Haa-zau sei-dim zeon-si zip-fong-hok', idMeaning: 'Sore jam 4 tepat jemput pulang sekolah', note: 'Pengingat penting' },
-      { id: 'l4-s03', level: 'L4 Waktu', zh: '今晚七點半開飯', pinyin: 'Gam-maan cat-dim-bun hoi-faan', idMeaning: 'Malam ini jam 7.30 siap makan malam', note: 'Target waktu masak' },
-      { id: 'l4-s04', level: 'L4 Waktu', zh: '每個星期三洗床單', pinyin: 'Mui-go sing-kei-saam sai cong-daan', idMeaning: 'Setiap hari Rabu cuci seprai', note: 'Tugas rutin mingguan' },
-      { id: 'l4-s05', level: 'L4 Waktu', zh: '煲夠兩個鐘', pinyin: 'Bou gau loeng-go zung', idMeaning: 'Rebus/masak sup selama 2 jam', note: '鐘 (zung) = durasi jam' },
-      { id: 'l4-s06', level: 'L4 Waktu', zh: '蒸十五分鐘', pinyin: 'Zing sap-ng fan-zung', idMeaning: 'Kukus selama 15 menit', note: '分鐘 (fan-zung) = durasi menit' },
-      { id: 'l4-s07', level: 'L4 Waktu', zh: '星期日放假', pinyin: 'Sing-kei-jat fong-gaa', idMeaning: 'Hari Minggu libur', note: 'Hari istirahat' },
-      { id: 'l4-s08', level: 'L4 Waktu', zh: '遲咗五分鐘', pinyin: 'Ci-zo ng fan-zung', idMeaning: 'Terlambat 5 menit', note: 'Lapor jika ada keterlambatan' },
-      { id: 'l4-s09', level: 'L4 Waktu', zh: '每個月幾號出糧？', pinyin: 'Mui-go jyut gei-hou ceot-loeng?', idMeaning: 'Tanggal berapa setiap bulan gajian?', note: 'Pertanyaan jadwal gaji' }
-    ];
-
+    const INITIAL_VOCAB = Array.isArray(window.INITIAL_VOCAB) ? window.INITIAL_VOCAB : [];
     const STORAGE_KEY = 'kawankanton_state_v1';
     const SRS_DAYS = [1, 3, 7, 14];
 
@@ -526,7 +440,7 @@
     }
 
     function renderTabs() {
-      const levels = ['L1 Darurat', 'L2 Rumah', 'L3 Pasar', 'L4 Waktu', 'Majikan'];
+      const levels = ['L1 Darurat', 'L2 Rumah', 'L3 Pasar', 'L4 Waktu', 'L5 Keluarga', 'L6 Alat', 'L7 Bayi', 'Majikan'];
       const el = document.getElementById('levelTabs');
       el.innerHTML = levels.map(lv =>
         `<button type="button" class="tab-btn ${currentLevel === lv ? 'active' : ''}" onclick="selectLevel('${escapeAttr(lv)}')">${escapeAttr(lv)}</button>`
@@ -588,6 +502,7 @@
 
     function startQuiz() {
       const pool = allVocab();
+      if (!pool.length) return alert('Belum ada kosakata.');
       const target = pool[Math.floor(Math.random() * pool.length)];
       currentQuizItem = target;
       const distractors = pool.filter(x => x.id !== target.id).sort(() => 0.5 - Math.random()).slice(0, 3);
@@ -623,7 +538,7 @@
       const raw = document.getElementById('bulkInput').value.trim();
       if (!raw) return alert('Tempel teks terlebih dahulu.');
 
-      const lines = raw.split(/\\r?\\n/).map(l => l.trim()).filter(Boolean);
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       let added = 0;
 
       lines.forEach((line, idx) => {
@@ -738,8 +653,10 @@
     }
 
     function openShowCard() {
+      const all = allVocab();
+      if (!all.length) return alert('Belum ada kosakata.');
       const picker = document.getElementById('cardPicker');
-      picker.innerHTML = allVocab().map(v => `<option value="${escapeAttr(v.id)}">${escapeAttr(v.zh)} - ${escapeAttr(v.idMeaning)}</option>`).join('');
+      picker.innerHTML = all.map(v => `<option value="${escapeAttr(v.id)}">${escapeAttr(v.zh)} - ${escapeAttr(v.idMeaning)}</option>`).join('');
       renderShowCard();
       document.getElementById('showCardModal').classList.remove('hidden');
     }
@@ -755,8 +672,10 @@
     }
 
     function renderShowCard() {
+      const all = allVocab();
+      if (!all.length) return;
       const id = document.getElementById('cardPicker').value;
-      const v = allVocab().find(x => x.id === id) || allVocab()[0];
+      const v = all.find(x => x.id === id) || all[0];
       document.getElementById('modalZh').textContent = v.zh;
       document.getElementById('modalId').textContent = v.idMeaning;
     }
@@ -787,7 +706,9 @@
       renderVocab();
       renderDueList();
       renderEmployerList();
-      if (storageFallbackUsed) {
+      if (!INITIAL_VOCAB.length) {
+        showErrorBanner('File vocab.js tidak ditemukan atau kosong. Pastikan index.html dan vocab.js berada di folder yang sama.');
+      } else if (storageFallbackUsed) {
         showErrorBanner('Storage terbatas (mode memori aktif); progres mungkin tidak tersimpan setelah tutup halaman.');
       }
     } catch (e) {
