@@ -215,10 +215,10 @@
     <!-- TAB 2: ULANG KAJI & GAME -->
     <section id="view-review" class="hidden">
       <div class="card">
-        <h3 style="margin:0 0 6px;">Game 5 Menit: Dengar &amp; Pilih</h3>
-        <p class="note" style="margin:0 0 10px;">Tekan dengar audio Kantonis, lalu pilih arti Bahasa Indonesia yang tepat.</p>
+        <h3 style="margin:0 0 6px;">Kuis Harian: 10 Soal Dengar &amp; Pilih</h3>
+        <p class="note" style="margin:0 0 10px;">Selesaikan 10 soal per sesi. Tekan dengar audio Kantonis, lalu pilih arti Bahasa Indonesia yang tepat.</p>
         <div class="btn-row">
-          <button type="button" class="btn" onclick="startQuiz()">Mulai / Soal Baru</button>
+          <button type="button" class="btn" onclick="startQuiz()">Mulai / Ulang 10 Soal</button>
           <button type="button" class="btn secondary" onclick="speakCurrentQuiz(true)">🐢 Dengar Pelan</button>
         </div>
         <div id="quizArea" style="margin-top:12px;"></div>
@@ -384,6 +384,11 @@
 
     let state = loadState();
     let currentLevel = 'L1 Darurat';
+    const QUIZ_SESSION_SIZE = 10;
+    let quizQueue = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
     let currentQuizItem = null;
 
     function saveState() {
@@ -454,7 +459,7 @@
     }
 
     function renderVocab() {
-      const list = allVocab().filter(v => currentLevel === 'Majikan' ? v.custom : v.level === currentLevel);
+      const list = allVocab().filter(v => !v.quizOnly && (currentLevel === 'Majikan' ? v.custom : v.level === currentLevel));
       const container = document.getElementById('vocabList');
       if (!list.length) {
         container.innerHTML = `<div class="card"><p class="note">Belum ada kosakata di bagian ini. Tambah di tab <b>Majikan</b>.</p></div>`;
@@ -500,16 +505,60 @@
       `).join('');
     }
 
+    function buildQuizQueue(pool, count) {
+      const shuffled = [...pool].sort(() => 0.5 - Math.random());
+      const queue = [];
+      for (let i = 0; i < count; i++) {
+        if (i > 0 && i % shuffled.length === 0) {
+          shuffled.sort(() => 0.5 - Math.random());
+        }
+        queue.push(shuffled[i % shuffled.length]);
+      }
+      return queue;
+    }
+
     function startQuiz() {
       const pool = allVocab();
       if (!pool.length) return alert('Belum ada kosakata.');
-      const target = pool[Math.floor(Math.random() * pool.length)];
+      const sentences = pool.filter(v => v.quizOnly);
+      const words = pool.filter(v => !v.quizOnly);
+      const pickedSentences = [...sentences].sort(() => 0.5 - Math.random()).slice(0, Math.min(4, sentences.length));
+      const pickedWords = buildQuizQueue(words, Math.max(0, QUIZ_SESSION_SIZE - pickedSentences.length));
+      quizQueue = [...pickedSentences, ...pickedWords].sort(() => 0.5 - Math.random()).slice(0, QUIZ_SESSION_SIZE);
+      quizIndex = 0;
+      quizScore = 0;
+      renderQuizQuestion(true);
+    }
+
+    function renderQuizQuestion(autoSpeak = false) {
+      const pool = allVocab();
+      if (!quizQueue.length) return;
+
+      if (quizIndex >= quizQueue.length) {
+        currentQuizItem = null;
+        document.getElementById('quizArea').innerHTML = `
+          <div class="card" style="margin:0;background:#f0fdfa;border-color:#99f6e4;">
+            <h4 style="margin:0 0 6px;">Selesai Kuis Harian (10/10)</h4>
+            <p class="meaning" style="margin:0 0 10px;">Skor Anda: <b>${quizScore} / ${QUIZ_SESSION_SIZE}</b></p>
+            <button type="button" class="btn small" onclick="startQuiz()">Main Lagi 10 Soal</button>
+          </div>
+        `;
+        return;
+      }
+
+      quizAnswered = false;
+      const target = quizQueue[quizIndex];
       currentQuizItem = target;
       const distractors = pool.filter(x => x.id !== target.id).sort(() => 0.5 - Math.random()).slice(0, 3);
       const options = [target, ...distractors].sort(() => 0.5 - Math.random());
 
-      speak(target.zh, false);
+      if (autoSpeak) speak(target.zh, false);
+
       document.getElementById('quizArea').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+          <span class="pill" style="background:#e6fffa;color:#0f766e;">Soal ${quizIndex + 1} / ${QUIZ_SESSION_SIZE}${target.quizOnly ? " · Kalimat Panjang" : ""}</span>
+          <span class="note" style="margin:0;">Skor: <b>${quizScore}</b></span>
+        </div>
         <button type="button" class="btn small" onclick="speakCurrentQuiz(false)">🔊 Putar Ulang Audio</button>
         <div class="quiz-options">
           ${options.map(opt => `
@@ -517,6 +566,7 @@
           `).join('')}
         </div>
         <div id="quizFeedback" class="note" style="margin-top:8px;"></div>
+        <div id="quizNextRow" class="btn-row hidden"></div>
       `;
     }
 
@@ -524,14 +574,35 @@
       if (currentQuizItem) speak(currentQuizItem.zh, slow);
     }
 
+    function nextQuizQuestion() {
+      quizIndex += 1;
+      renderQuizQuestion(true);
+    }
+
     function answerQuiz(chosenId, btnEl) {
-      if (!currentQuizItem) return;
+      if (!currentQuizItem || quizAnswered) return;
+      quizAnswered = true;
+
       const ok = chosenId === currentQuizItem.id;
-      btnEl.classList.add(ok ? 'correct' : 'wrong');
+      if (ok) quizScore += 1;
+
+      document.querySelectorAll('#quizArea .quiz-opt').forEach(el => {
+        el.disabled = true;
+        if (el.dataset.id === currentQuizItem.id) {
+          el.classList.add('correct');
+        }
+      });
+      if (!ok) btnEl.classList.add('wrong');
+
       markReview(currentQuizItem.id, ok);
       document.getElementById('quizFeedback').innerHTML = ok
         ? `✅ Benar! <b>${escapeAttr(currentQuizItem.zh)}</b> (${escapeAttr(currentQuizItem.pinyin || '')}) = ${escapeAttr(currentQuizItem.idMeaning)}`
         : `❌ Kurang tepat. Jawaban: <b>${escapeAttr(currentQuizItem.zh)}</b> = ${escapeAttr(currentQuizItem.idMeaning)}`;
+
+      const nextRow = document.getElementById('quizNextRow');
+      const isLast = quizIndex + 1 >= QUIZ_SESSION_SIZE;
+      nextRow.innerHTML = `<button type="button" class="btn small" onclick="nextQuizQuestion()">${isLast ? 'Lihat Hasil (10/10)' : 'Soal Berikutnya'}</button>`;
+      nextRow.classList.remove('hidden');
     }
 
     function quickImportLines() {
